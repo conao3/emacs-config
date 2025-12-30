@@ -1,36 +1,32 @@
-#+TITLE: Mitch Kyle's Emacs 26 Configuration
-#+AUTHOR: Mitch Kyle
-#+EMAIL: mitch.tux@gmail.com
+#+TITLE: Emacs Configuration
+#+AUTHOR: conao3
+#+EMAIL: conao3@gmail.com
 
-* What's All This Then?
-  This is a configuration file for Emacs.
+* Overview
 
-Inspired by [[http://aaronbedra.com/emacs.d/][Aaron Bedra's config]] with many elements taken from [[https://github.com/bbatsov/prelude][prelude]].
+This is a personal Emacs configuration using literate programming.
 
-This is a [[https://en.wikipedia.org/wiki/Literate_programming][literate program]] which is intended to sit at =~/.emacs.d/readme.org= and
-compile to =~/.emacs.d/init.el=. The file can be recompiled by running =mkyle/rebuild-init-file=.
+The configuration draws inspiration from [[http://aaronbedra.com/emacs.d/][Aaron Bedra's config]] and incorporates elements from [[https://github.com/bbatsov/prelude][Prelude]].
 
-This file is named =readme.org= so it will show up on the GitHub repo landing page and the idea of
-having a literate program called "readme" amuses me slightly.
+This is a [[https://en.wikipedia.org/wiki/Literate_programming][literate program]] intended to be placed at =~/.emacs.d/readme.org= and compiled to =~/.emacs.d/init.el=. You can recompile it by running =mkyle/rebuild-init-file=.
 
-The language in this document is informal written as me the writer to you the reader (who is
-probably me in the future /shout-out)
+The file is named =readme.org= so it displays on the GitHub repository page.
 
 ** Installation
-pretty straight-forward
+
+Clone the repository directly to your Emacs configuration directory:
 #+BEGIN_EXAMPLE
-git clone https://github.com/mitch-kyle/mkyle-emacs.git ~/.emacs.d
+git clone https://github.com/conao3/emacs-config.git ~/.emacs.d
 #+END_EXAMPLE
 
-** Questions?
-One of the purposes of this document is to provide information along with the configuration. It was however,
-hastily written. I suspect a lot of it does not make sense. Feel free to open issues asking for clarification
-or pointing out typos or nonsense and I'll try to help and improve the document as I go.
+** Questions and Feedback
+
+This document aims to explain the configuration alongside the code. If anything is unclear, feel free to open an issue for clarification or to report any errors.
 
 * Table Of Contents                                                   :TOC_4:
-- [[#whats-all-this-then][What's All This Then?]]
+- [[#overview][Overview]]
   - [[#installation][Installation]]
-  - [[#questions][Questions?]]
+  - [[#questions-and-feedback][Questions and Feedback]]
 - [[#platform][Platform]]
   - [[#file-header][File Header]]
   - [[#early-init][Early Init]]
@@ -125,11 +121,12 @@ or pointing out typos or nonsense and I'll try to help and improve the document 
 - [[#footer][Footer]]
 
 * Platform
-Things that inform the rest of the configuration. "How things are done" sort of stuff.
+
+This section covers the foundational settings that inform the rest of the configuration.
 
 ** File Header
-Things we want to happen immediately before loading package management and use-package
-Add an emacs lisp header to the generated file with an explanation that it is a generated file
+
+Add an Emacs Lisp header to the generated file indicating it is auto-generated:
 #+BEGIN_SRC emacs-lisp
 ;;; init.el --- emacs initialization -*- lexical-binding: t; -*-
 ;;; Commentary:
@@ -138,25 +135,26 @@ Add an emacs lisp header to the generated file with an explanation that it is a 
 #+END_SRC
 
 ** Early Init
-Things we want to do before package management and org mode are loaded
+
+Configuration that should run before package management and Org mode are loaded.
 
 *** Garbage Collection
-Garbage collect every 100MB of allocated data rather than the low default
+
+Set garbage collection threshold to 100MB instead of the low default for better performance:
 #+BEGIN_SRC emacs-lisp
 (setq-default gc-cons-threshold 104857600)
 #+END_SRC
 
 *** Short Answers
-Use 'y' or 'n' rather than 'yes' or 'no'. This should improve productivity when answering binary questions by up
-to 60% according to homer simpson.
 
-Seems like this wasn't being applied for some thing so let's put it in early init to see if that fixes it.
+Use 'y' or 'n' instead of 'yes' or 'no' for faster interaction:
 #+BEGIN_SRC emacs-lisp
 (defalias 'yes-or-no-p 'y-or-n-p)
 #+END_SRC
 
 ** Package Manager - straight.el
-A functional package manager for emacs. See [[https://github.com/raxod502/straight.el][straight.el github]]
+
+A functional package manager for Emacs. See [[https://github.com/raxod502/straight.el][straight.el on GitHub]].
 #+BEGIN_SRC emacs-lisp
 (defvar bootstrap-version)
 (let ((bootstrap-file
@@ -173,15 +171,16 @@ A functional package manager for emacs. See [[https://github.com/raxod502/straig
 #+END_SRC
 
 ** Package Configuration - use-package
-[[https://github.com/jwiegley/use-package][use-package]] is a package configuration tool with many features. One nice one is that it contains failures
-and does't prevent the rest of your configuration from loading. Set it to use straight.el by default.
+
+[[https://github.com/jwiegley/use-package][use-package]] is a package configuration tool that isolates failures and prevents them from blocking the rest of the configuration. Configure it to use straight.el by default:
 #+BEGIN_SRC emacs-lisp
 (setq straight-use-package-by-default t)
 (straight-use-package 'use-package)
 #+END_SRC
 
 ** Compiling this Project
-A function to rebuild this project if it's changed since the last time it was built.
+
+A function to rebuild this project when the source has changed:
 #+BEGIN_SRC emacs-lisp
 (with-eval-after-load "org"
   (defun mkyle/--tangle-compile-elisp-file (source-file generated-file)
@@ -209,7 +208,8 @@ A function to rebuild this project if it's changed since the last time it was bu
 
 * Look And Feel
 ** Executable Path
-Set the path to the enviroment variable PATH always
+
+Ensure the PATH environment variable is correctly set:
 #+BEGIN_SRC emacs-lisp
 (use-package exec-path-from-shell
   :config (exec-path-from-shell-initialize))
@@ -217,15 +217,15 @@ Set the path to the enviroment variable PATH always
 
 ** Manage Config Directory
 *** No Litter
- Keep =~/.emacs.d= clean. some libraries create variable files and/or additional configuration files
- in the emacs user directory; no-littering puts most of these files in =~/.emacs.d/var= and =~/.emacs.d/etc=
- respectively.
+
+Keep =~/.emacs.d= clean by organizing variable files into =~/.emacs.d/var= and configuration files into =~/.emacs.d/etc=:
  #+BEGIN_SRC emacs-lisp
  (use-package no-littering)
  #+END_SRC
 
 *** Custom
-Use a separate file for custom modifications so they are not overwritten in init.el
+
+Use a separate file for custom modifications to prevent them from being overwritten in init.el:
 #+BEGIN_SRC emacs-lisp
 (with-eval-after-load "no-littering"
   (let ((base-custom-file (expand-file-name "custom" no-littering-etc-directory)))
@@ -233,7 +233,7 @@ Use a separate file for custom modifications so they are not overwritten in init
     (load base-custom-file t)))
 #+END_SRC
 
-Compile custom file when it changes. it's mostly quoted forms so there might not be much value in this
+Recompile the custom file when it changes:
 #+BEGIN_SRC emacs-lisp
 (defadvice custom-save-all (after mkyle/recompile-custom-file-on-save () activate)
   "Recompile custom files after saving to it"
@@ -241,19 +241,19 @@ Compile custom file when it changes. it's mostly quoted forms so there might not
  #+END_SRC
 
 ** Mode Line
-The modeline displays information about the buffer like buffer name and what modes are currently active
-between the window and the minibuffer
+
+The mode line displays buffer information such as name and active modes between the window and the minibuffer.
 
 *** Hide Minor Modes
-Mode line is for showing all the active modes. Some of these are not useful so let's hide them.
-This adds the =:diminish= key to =use-package= which will hide the minor-mode associated with the package.
+
+Hide less useful minor modes from the mode line. This adds the =:diminish= key to =use-package= to hide the associated minor mode:
 #+BEGIN_SRC emacs-lisp
 (use-package diminish :defer t)
 #+END_SRC
 
 *** Search Results
-Show total number of search matches and the current match index in the modeline
-See [[https://github.com/syohex/emacs-anzu][emacs-anzu]]
+
+Display the total number of search matches and current match index in the mode line. See [[https://github.com/syohex/emacs-anzu][emacs-anzu]]:
 #+BEGIN_SRC emacs-lisp
 (use-package anzu
   :diminish anzu-mode
@@ -261,48 +261,53 @@ See [[https://github.com/syohex/emacs-anzu][emacs-anzu]]
 #+END_SRC
 
 *** Buffer Information
-Show buffer size
+
+Show buffer size:
 #+BEGIN_SRC emacs-lisp
 (size-indication-mode t)
 #+END_SRC
 
-Show cursor position in buffer
+Show cursor position:
 #+BEGIN_SRC emacs-lisp
 (line-number-mode t)
 (column-number-mode t)
 #+END_SRC
 
 ** Fonts
-[[http://terminus-font.sourceforge.net/][Terminus Font]] is designed for terminals and source code.
+
+[[http://terminus-font.sourceforge.net/][Terminus Font]] is designed for terminals and source code:
 #+BEGIN_SRC emacs-lisp
 (set-frame-font "xos4 Terminus 12" nil (frame-list))
 #+END_SRC
 
-Add font with better unicode coverage.
+Add a font with better Unicode coverage:
 #+BEGIN_SRC emacs-lisp
 (when (member "Symbola" (font-family-list))
   (set-fontset-font t 'unicode "Symbola" nil 'prepend))
 #+END_SRC
 
 ** Ease Of Use
-These don't really fit anywhere else but they are essential to make emacs not feel ancient and esoteric
+
+Essential settings for a more modern editing experience.
 
 *** Remove Startup Clutter
-The startup screen has some nice information for new users but it's in the way.
-Same with the scratch buffer explanation.
+
+Disable the startup screen and scratch buffer message:
 #+BEGIN_SRC emacs-lisp
 (setq inhibit-startup-screen  t
       initial-scratch-message nil)
 #+END_SRC
 
 *** Large File Warning
-warn when opening files bigger than 100MB
+
+Warn when opening files larger than 100MB:
 #+BEGIN_SRC emacs-lisp
 (setq-default large-file-warning-threshold 104857600)
 #+END_SRC
 
 *** Maximize Screen Space
-Remove the various bars taking up valuable working space
+
+Remove menu bar, tool bar, and scroll bar for maximum editing space:
 #+BEGIN_SRC emacs-lisp
 (menu-bar-mode -1)
 (tool-bar-mode -1)
@@ -310,14 +315,15 @@ Remove the various bars taking up valuable working space
 #+END_SRC
 
 *** Disable Blinking Cursor
-In theory the blinking cursor could be a conservation tool; consume only half of the power of a static cursor.
-In practice, it's just a pain.
+
+Disable cursor blinking for a less distracting experience:
 #+begin_src
 (blink-cursor-mode -1)
 #+END_SRC
 
 *** Show Keybindings
-show available keybindings after you start typing
+
+Display available keybindings after typing a prefix:
 #+BEGIN_SRC emacs-lisp
 (use-package which-key
   :diminish which-key-mode
@@ -325,16 +331,13 @@ show available keybindings after you start typing
 #+END_SRC
 
 *** Open File At Point
-Open file with emacsclient with cursors positioned on requested line.
-Most of console-based utilities prints filename in format
-'filename:linenumber'.  So you may wish to open filename in that format.
-Just call:
+
+Open files with emacsclient and position the cursor on the specified line. Many command-line utilities output filenames in the format =filename:linenumber=. Use:
 #+begin_src
 emacsclient filename:linenumber
 #+END_SRC
 
-and file 'filename' will be opened and cursor set on line 'linenumber'
-From: [[https://github.com/bbatsov/prelude][prelude]]
+From: [[https://github.com/bbatsov/prelude][Prelude]]
 
 #+BEGIN_SRC emacs-lisp
 (defadvice server-visit-files (before parse-numbers-in-lines (files proc &optional nowait) activate)
@@ -364,9 +367,8 @@ and file 'filename' will be opened and cursor set on line 'linenumber'"
 
 *** Titles
 **** Set Frame Title Format
-The frame is the whole external "emacs window", not to be confused with a window within emacs which displays
-a buffer. An emacs instance may have multiple frames and a frame may have multiple windows. This sets the
-title of the window to the filename of the active buffer if available otherwise the buffer name.
+
+Set the frame title to display the filename of the active buffer (or buffer name if no file):
 #+BEGIN_SRC emacs-lisp
 (setq frame-title-format
       '("" invocation-name " - "
@@ -376,7 +378,8 @@ title of the window to the filename of the active buffer if available otherwise 
  #+END_SRC
 
 **** Buffer Titles
-Rename buffers with the same file name to something useful
+
+Give buffers with the same filename unique, meaningful names:
 #+BEGIN_SRC emacs-lisp
 (when (require 'uniquify nil t)
   (setq uniquify-buffer-name-style   'forward
@@ -388,13 +391,15 @@ Rename buffers with the same file name to something useful
 #+END_SRC
 
 *** Reload When Files Change
-Revert buffers automatically when underlying files are changed externally
+
+Automatically revert buffers when the underlying file changes:
 #+BEGIN_SRC emacs-lisp
 (global-auto-revert-mode t)
 #+END_SRC
 
 *** Save Command History
-Remember most recently run commands and text searches
+
+Remember recently run commands and text searches:
 #+BEGIN_SRC emacs-lisp
 (defvar personal-keybindings (make-sparse-keymap))
 (use-package smex
@@ -405,7 +410,8 @@ Remember most recently run commands and text searches
 #+END_SRC
 
 *** Splitting Windows
-Prefer to split vertically rather than horizontally. Shamelessly stolen from stack overflow years ago.
+
+Prefer vertical splits over horizontal when possible:
 #+BEGIN_SRC emacs-lisp
 (defun mkyle/split-window (&optional window)
   "Split window more senibly.  WINDOW."
@@ -432,7 +438,8 @@ Prefer to split vertically rather than horizontally. Shamelessly stolen from sta
 #+END_SRC
 
 *** Finding the Cursor
-Show the cursor when moving after big movements in the window
+
+Highlight the cursor position after large movements:
 #+BEGIN_SRC emacs-lisp
 (use-package beacon
   :diminish beacon-mode
@@ -441,19 +448,21 @@ Show the cursor when moving after big movements in the window
 
 ** Navigation
 *** List Buffers - IBuffer
-List buffers with C-x C-b. The default emacs buffer list isn't very helpful; IBuffer is a good alternative.
+
+Use IBuffer for a more useful buffer listing with =C-x C-b=:
 #+BEGIN_SRC emacs-lisp
 (global-set-key (kbd "C-x C-b") 'ibuffer)
 #+END_SRC
 
-Update list when ibuffer gets focus
+Automatically update the list when IBuffer gains focus:
 #+BEGIN_SRC emacs-lisp
 (with-eval-after-load "ibuffer"
   (add-hook 'ibuffer-mode-hook 'ibuffer-auto-mode))
 #+END_SRC
 
 **** IBuffer Columns
-Setup the buffer list columns to show more of the name
+
+Configure buffer list columns to show more of the buffer name:
 #+BEGIN_SRC emacs-lisp
 (with-eval-after-load "ibuffer"
   (setq ibuffer-formats
@@ -466,8 +475,8 @@ Setup the buffer list columns to show more of the name
 #+END_SRC
 
 **** IBuffer Filter Groups
-Organize the list of buffers by group. Dynamic groups allow this list to be generated and for it to be extended
-by other packages (like ibuffer-projectile)
+
+Organize the buffer list by group:
 #+BEGIN_SRC emacs-lisp
 (use-package ibuffer-dynamic-groups
   :after ibuffer
@@ -485,8 +494,8 @@ by other packages (like ibuffer-projectile)
 #+END_SRC
 
 *** List Options When Doing Things - Ido
-Better interactive mini-buffer menus. highly recommend
-See [[http://ergoemacs.org/emacs/emacs_ido_mode.html][ergomacs ido tutorial]]
+
+Enhanced interactive minibuffer menus. See [[http://ergoemacs.org/emacs/emacs_ido_mode.html][Ergoemacs Ido Tutorial]]:
 
 #+BEGIN_SRC emacs-lisp
 (use-package ido
@@ -514,7 +523,8 @@ See [[http://ergoemacs.org/emacs/emacs_ido_mode.html][ergomacs ido tutorial]]
 #+END_SRC
 
 *** Direct Based Window Navigation - Windmove
-Switch windows in the direct of the arrow keys. (s-<arrow>). (s-x <arrow>) in the terminal because modifiers on arrow keys aren't always supported
+
+Switch windows using arrow keys. Use =s-<arrow>= in GUI or =C-c <arrow>= in terminal:
 #+BEGIN_SRC emacs-lisp
 (if window-system
     (progn
@@ -531,14 +541,15 @@ Switch windows in the direct of the arrow keys. (s-<arrow>). (s-x <arrow>) in th
 
 ** Editing
 *** Disable Lock Files
-emacs creates these annoy =.#filename= files in the directory of the file being edited. they're mostly
-just a pain.
+
+Disable the creation of =.#filename= lock files:
 #+BEGIN_SRC emacs-lisp
 (setq-default create-lockfiles nil)
 #+END_SRC
 
 *** Project Management - Projectile
-A set of commands for editing files as part of a project
+
+Project-aware commands for file navigation and management:
 #+BEGIN_SRC emacs-lisp
 (use-package projectile
   :diminish projectile-mode
@@ -548,7 +559,8 @@ A set of commands for editing files as part of a project
 #+END_SRC
 
 **** Projectile IBuffer Groups
-Group files by project in ibuffer
+
+Group buffers by project in IBuffer:
 #+BEGIN_SRC emacs-lisp
 (use-package ibuffer-projectile
   :after (:all projectile ibuffer-dynamic-groups)
@@ -565,14 +577,15 @@ Group files by project in ibuffer
 #+END_SRC
 
 *** Edit Remote Files - Tramp
-Tramp is useful for editing files on remote systems or for editing files as a different user such as root
 
-Just open the remote file like:
+Edit files on remote systems or as different users.
+
+Open a remote file:
 #+BEGIN_EXAMPLE
 ssh:user@example.com:/path/to/file
 #+END_EXAMPLE
 
-Or the permission protected file:
+Edit a file with elevated privileges:
 #+BEGIN_EXAMPLE
 sudo:root@localhost:/path/to/file
 #+END_EXAMPLE
@@ -583,27 +596,30 @@ sudo:root@localhost:/path/to/file
 #+END_SRC
 
 *** Sane Basic Editing Keybindings
-Make C-[x,c,v] work how you would expect in a text editor. /with-love
+
+Enable CUA mode for familiar cut/copy/paste keybindings (C-x, C-c, C-v):
 #+BEGIN_SRC emacs-lisp
 (cua-mode t)
 #+END_SRC
 
 *** Rainbow Delimiters
-Give nested delimiters (=()[]{}<>=) different colours. It is more valuable than gold
 
+Color-code nested delimiters (=()[]{}<>=) for easier visual parsing:
 #+BEGIN_SRC emacs-lisp
 (use-package rainbow-delimiters
   :hook ((prog-mode) . rainbow-delimiters-mode))
 #+END_SRC
 
 *** Line Numbers
-Always show line numbers
+
+Always display line numbers:
 #+BEGIN_SRC emacs-lisp
 (global-linum-mode t)
 #+END_SRC
 
 *** Scrolling
-Maintain cursor position when scrolling
+
+Maintain cursor position when scrolling:
 #+BEGIN_SRC emacs-lisp
 (setq scroll-margin                   0
       scroll-conservatively           100000
@@ -611,7 +627,8 @@ Maintain cursor position when scrolling
 #+END_SRC
 
 *** Tab Behaviour
-Use spaces instead of tabs
+
+Use spaces instead of tabs:
 #+BEGIN_SRC emacs-lisp
 (setq-default indent-tabs-mode  nil
               tab-width         4
@@ -619,21 +636,22 @@ Use spaces instead of tabs
 #+END_SRC
 
 *** Keep Whitespace Clean
-Make whitespace uniform when saving a file. So if a line contains a mix of tabs and
-spaces, this will replace it with "appropriate" whitespace symbols
+
+Normalize whitespace when saving files:
 #+BEGIN_SRC emacs-lisp
 (add-hook 'before-save-hook 'whitespace-cleanup)
 #+END_SRC
 
 *** Selecting Text
-When you type over marked text, it should delete the text. In every other
-editor it would but with emacs we have to tell it to first
+
+Delete selected text when typing over it:
 #+begin_src
 (delete-selection-mode t)
 #+END_SRC
 
 *** Autocomplete Dropdown
-Company is your general purpose autocomplete dropdown. enable it always
+
+Enable Company mode for universal autocompletion:
 #+BEGIN_SRC emacs-lisp
 (use-package company
   :diminish company-mode
@@ -652,21 +670,23 @@ Company is your general purpose autocomplete dropdown. enable it always
 
 *** Highlighting
 **** Search Results
-Highlight search results
+
+Highlight search results:
 #+BEGIN_SRC emacs-lisp
 (setq-default search-highlight t
               query-replace-highlight t)
 #+END_SRC
 
 **** Matching Delimiters - show-paren
-Highlight matching parens.
+
+Highlight matching parentheses:
 #+BEGIN_SRC emacs-lisp
 (show-paren-mode t)
 #+END_SRC
 
 **** Rainbow Mode
-Highlight strings which probably represent a colour as the colour they probably represent.
-e.g red DarkGreen, #2449FC
+
+Display color strings in their actual color (e.g., red, DarkGreen, #2449FC):
 #+BEGIN_SRC emacs-lisp
 (use-package rainbow-mode
   :defer t
@@ -675,7 +695,8 @@ e.g red DarkGreen, #2449FC
 #+END_SRC
 
 **** Matching Symbols
-Underline other occurrences of a symbol under the cursor
+
+Underline other occurrences of the symbol under the cursor:
 #+BEGIN_SRC emacs-lisp
 (use-package highlight-symbol
   :hook ((prog-mode) . highlight-symbol-mode)
@@ -685,7 +706,8 @@ Underline other occurrences of a symbol under the cursor
 #+END_SRC
 
 *** Spell Checking - flyspell
-A minor mode for spell checking. When enabled use =C-c $= to correct word.
+
+A minor mode for spell checking. Use =C-c $= to correct words:
 #+BEGIN_SRC emacs-lisp
 (use-package flyspell
   :commands flyspell-mode
@@ -697,7 +719,8 @@ A minor mode for spell checking. When enabled use =C-c $= to correct word.
 #+END_SRC
 
 *** Code Snippets - yasnippets
-Auto fill common code blocks
+
+Automatically expand common code templates:
 #+BEGIN_SRC emacs-lisp
 (use-package yasnippet
   :bind (:map yas-minor-mode-map
@@ -711,8 +734,8 @@ Auto fill common code blocks
 
 ** X Windows
 *** Colour Scheme
-Bright colours on a dull background. very pleasing on the eyes. Only load when in a window-system because it
-looks horrible on a typical terminal
+
+Apply the Monokai theme in graphical mode:
 #+BEGIN_SRC emacs-lisp
 (use-package monokai-theme
   :if window-system
@@ -720,8 +743,8 @@ looks horrible on a typical terminal
 #+END_SRC
 
 *** Mode Line Eye-candy - Spaceline
-Spaceline is a nice looking mode line package based on powerline from the
-[[http://spacemacs.org/][spacemacs]] distribution
+
+A polished mode line from the [[http://spacemacs.org/][Spacemacs]] distribution:
 #+BEGIN_SRC emacs-lisp
 (use-package spaceline
   :if window-system
@@ -798,7 +821,8 @@ Spaceline is a nice looking mode line package based on powerline from the
 #+END_SRC
 
 *** Window Divider
-Make the vertical window divider available but only one pixel wide
+
+Enable a minimal window divider:
 #+BEGIN_SRC emacs-lisp
 (when window-system
   (setq-default window-divider-default-right-width 1)
@@ -806,7 +830,8 @@ Make the vertical window divider available but only one pixel wide
 #+END_SRC
 
 *** Transparency
-I like the "glass editing window" effect. This sets it that way by default and gives a function to toggle it.
+
+Enable window transparency with a toggle function:
 #+BEGIN_SRC emacs-lisp
 (when window-system
   (defun mkyle/toggle-transparency ()
@@ -830,11 +855,12 @@ I like the "glass editing window" effect. This sets it that way by default and g
 
 * Major Modes
 ** Org Mode
- Org mode is used to build this document.
+
+Org mode is used to build this document.
 
 *** straight.el Workaround
-Because straight.el can't properly compile org yet, we need to define the org-version function
-ourselves to prevent the old builtin org from being loaded instead.
+
+Define the org-version function manually to prevent loading the old built-in Org:
 #+BEGIN_SRC emacs-lisp
 (use-package git)
 (when (require 'git nil t)
@@ -866,7 +892,8 @@ Inserted by installing org-mode or when a release is made."
  #+END_SRC
 
 *** Org Packages
-Load org, nothing fancy
+
+Load Org mode with flyspell and yasnippet support:
 #+BEGIN_SRC emacs-lisp
 (use-package org
   :mode ("\\.org\\'" . org-mode)
@@ -874,7 +901,7 @@ Load org, nothing fancy
                  (add-hook 'org-mode-hook 'yas-minor-mode)))
 #+END_SRC
 
-Generating table of contents in org files with =:TOC:= tag
+Generate table of contents in Org files with the =:TOC:= tag:
 #+BEGIN_SRC emacs-lisp
 (use-package toc-org
   :after org
@@ -882,10 +909,12 @@ Generating table of contents in org files with =:TOC:= tag
 #+END_SRC
 
 ** Git
-A version control tool created by Linus Torvalds
+
+Version control integration.
 
 *** Magit
-Magit is nice front-end to git. C-c m to open magit-status popup
+
+Magit provides a comprehensive Git interface. Use =C-x g= to open:
 #+BEGIN_SRC emacs-lisp
 (use-package magit
   :defer t
@@ -893,14 +922,16 @@ Magit is nice front-end to git. C-c m to open magit-status popup
 #+END_SRC
 
 *** Git file modes
-Modes for editing git files e.g =.gitignore=
+
+Syntax highlighting for Git files like =.gitignore=:
 #+BEGIN_SRC emacs-lisp
 (use-package git-modes
   :defer t)
 #+END_SRC
 
 *** Mergetool
-To use emacs as a git mergetool, you need to add something like the following to =~/.gitconfig=
+
+To use Emacs as a Git mergetool, add to =~/.gitconfig=:
 #+begin_src conf
 [mergetool.ediff]
   cmd = emacsclient --eval \"(ediff-merge-files-with-ancestor \\\"$LOCAL\\\" \\\"$REMOTE\\\" \\\"$BASE\\\" nil \\\"$MERGED\\\")\"
@@ -908,7 +939,7 @@ To use emacs as a git mergetool, you need to add something like the following to
   tool = ediff
 #+END_SRC
 
-Cleanup ediff buffers and restore window configuration when finished.
+Configure ediff to clean up buffers and restore window configuration:
 #+BEGIN_SRC emacs-lisp
 (use-package ediff
   :defer t
@@ -944,16 +975,17 @@ Cleanup ediff buffers and restore window configuration when finished.
 #+END_SRC
 
 ** Restclient
-make http requests with =C-c C-v=
 
-See [[https://github.com/pashky/restclient.el][restclient github]] for user guide
+Make HTTP requests with =C-c C-v=. See the [[https://github.com/pashky/restclient.el][restclient documentation]]:
 #+BEGIN_SRC emacs-lisp
 (use-package restclient
   :mode ("\\.rest\\'" . restclient-mode))
 #+END_SRC
 ***** TODO Add documentation
+
 ** IRC
-Internet relay chat appliance for emacs. Tune erc to use utf-8, truncate long buffers, enable logging and other things.
+
+IRC client configuration with UTF-8 support, logging, and tracking:
 #+BEGIN_SRC emacs-lisp
 (use-package erc
   :defer t
@@ -979,17 +1011,20 @@ Internet relay chat appliance for emacs. Tune erc to use utf-8, truncate long bu
 #+END_SRC
 
 ** Arch User Repositories
-Search and fetch arch recipes from the AUR.
+
+Search and fetch packages from the AUR:
 #+BEGIN_SRC emacs-lisp
 (when (executable-find "makepkg")
   (use-package aurel :defer t))
 #+END_SRC
 
 ** Emacs Lisp
-Extension language for emacs. Most useful packages for elisp are included with vanilla emacs
+
+Configuration for Emacs Lisp development.
 
 *** Documentation
-Show documentation in the minibuffer for symbol under cursor
+
+Show documentation in the minibuffer for the symbol under cursor:
 #+BEGIN_SRC emacs-lisp
 (add-hook 'emacs-lisp-mode-hook 'eldoc-mode)
 (with-eval-after-load "eldoc"
@@ -998,8 +1033,8 @@ Show documentation in the minibuffer for symbol under cursor
 #+END_SRC
 
 *** Autocompile
-Automatically compile emacs lisp files from the user configuration directory =~/.emacs.d=.
 
+Automatically compile Emacs Lisp files in the configuration directory:
 #+BEGIN_SRC emacs-lisp
 (use-package auto-compile
   :config
@@ -1024,7 +1059,8 @@ Automatically compile emacs lisp files from the user configuration directory =~/
 #+END_SRC
 
 ** Conf Files
-Syntax highlighting for unix config files
+
+Syntax highlighting for Unix configuration files:
 #+BEGIN_SRC emacs-lisp
 (mapc (lambda (filename-regex)
         (add-to-list 'auto-mode-alist `(,filename-regex . conf-mode)))
@@ -1034,9 +1070,8 @@ Syntax highlighting for unix config files
 #+END_SRC
 
 ** Clojure
-A more opinionated scheme for jvm written by Rich Hickey. Some said it wasn't possible to make a more
-particular scheme; Rich disagrees.
 
+Clojure language support:
 #+BEGIN_SRC emacs-lisp
 (use-package clojure-mode
   :mode ("\\.edn\\'" "\\.clj\\'")
@@ -1044,7 +1079,8 @@ particular scheme; Rich disagrees.
 #+END_SRC
 
 *** Cider
-Cider is a featureful repl for clojure development
+
+Interactive REPL for Clojure development:
 #+BEGIN_SRC emacs-lisp
 (use-package cider
   :defer t
@@ -1068,8 +1104,8 @@ Cider is a featureful repl for clojure development
 #+END_SRC
 
 ** CMake
-It's like make only less accessible to new users. you're welcome. - GNU, probably
 
+CMake build system support:
 #+BEGIN_SRC emacs-lisp
 (use-package cmake-mode
   :mode ("CMakeLists\\.txt\\'" "\\.cmake\\'")
@@ -1077,8 +1113,8 @@ It's like make only less accessible to new users. you're welcome. - GNU, probabl
 #+END_SRC
 
 ** JavaScript
-The most fully featured language for running in the web browser and I wish I was joking.
 
+JavaScript and JSON support:
 #+BEGIN_SRC emacs-lisp
 (use-package js2-mode
   :mode ("\\.js\\'" "\\.pac\\'")
@@ -1089,14 +1125,14 @@ The most fully featured language for running in the web browser and I wish I was
 #+END_SRC
 
 ** Scheme
-Like clojure but old. GNU's trying to bring it back with GNU/Guile. power to them.
 
+Scheme language support:
 #+BEGIN_SRC emacs-lisp
 (use-package scheme
   :mode ("\\.scm\\'" . scheme-mode))
 #+END_SRC
 
-You really need to have a repl open when editing scheme files. Geiser is a nice one for emacs. invoke with =geiser=
+Geiser provides an interactive REPL for Scheme. Start with =M-x geiser=:
 #+BEGIN_SRC emacs-lisp
 (use-package geiser
   :defer t
@@ -1104,28 +1140,32 @@ You really need to have a repl open when editing scheme files. Geiser is a nice 
 #+END_SRC
 
 ** Groovy
-Don't get much use out of groovy syntax highlighting but it's useful for editing Jenkinsfiles
+
+Groovy language support (useful for Jenkinsfiles):
 #+BEGIN_SRC emacs-lisp
 (use-package groovy-mode
   :mode ("\\.groovy\\'" "JenkinsFile\\'"))
 #+END_SRC
 
 ** Docker
-Dockerfile syntax highlighting
+
+Dockerfile syntax highlighting:
 #+BEGIN_SRC emacs-lisp
 (use-package dockerfile-mode
   :mode "Dockerfile\\'")
 #+END_SRC
 
 ** YAML
-Seriously if you have the choice, use json or even edn. If you don't, here's some syntax highlighting for yaml.
+
+YAML file support:
 #+BEGIN_SRC emacs-lisp
 (use-package yaml-mode
   :mode ("\\.yaml\\'" "\\.yml\\'"))
 #+END_SRC
 
 ** Markdown
-Like org but not as cool
+
+Markdown editing with spell checking and snippets:
 #+BEGIN_SRC emacs-lisp
 (use-package markdown-mode
   :mode ("\\.md\\'" "\\.markdown\\'")
@@ -1134,14 +1174,16 @@ Like org but not as cool
 #+END_SRC
 
 ** Lua
-Because 'X' won't mod itself
+
+Lua language support:
 #+BEGIN_SRC emacs-lisp
 (use-package lua-mode
   :mode "\\.lua\\'")
 #+END_SRC
 
 ** Zsh
-Interpret the *many* zsh configuration scripts as zsh and recognize the =.zsh= file extension
+
+Recognize Zsh configuration files:
 #+BEGIN_SRC emacs-lisp
 (let ((zsh-files '("zlogin" "zlogin" "zlogout" "zpreztorc"
                    "zprofile" "zshenv" "zshrc" ".zsh")))
@@ -1160,17 +1202,16 @@ Interpret the *many* zsh configuration scripts as zsh and recognize the =.zsh= f
 #+END_SRC
 
 ** Terraform
-Because why use something everyone's familiar with when you can create your own domain specific language?
-I'm just sour because I think scheme should be used to configure everything non-trivial. :-)
+
+Terraform configuration file support:
 #+BEGIN_SRC emacs-lisp
 (use-package terraform-mode
   :mode ("\\.tf\\'" "\\.tvars\\'"))
 #+END_SRC
 
 * Window Manager EXWM
-"You did it. You're free" - Janet Carr, sarcastically, when I told her I started using emacs as a window
-manager.
-See: [[./window-manager.org][window-manager.org]]
+
+EXWM allows using Emacs as a window manager. See [[./window-manager.org][window-manager.org]] for details:
 #+BEGIN_SRC emacs-lisp
 (use-package exwm
   ;; TODO find test for emacs on root window to put here
@@ -1184,8 +1225,8 @@ See: [[./window-manager.org][window-manager.org]]
 #+END_SRC
 
 * Footer
-Add a marker so we know where the file is intended to end
+
+Mark the end of the generated file:
 #+BEGIN_SRC emacs-lisp
 ;; init.el ends here
 #+END_SRC
-# readme.org ends here
